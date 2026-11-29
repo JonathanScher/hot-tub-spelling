@@ -35,6 +35,7 @@ describe('ADHD-Friendly 2-State Landing Page: Login Gate & Play Hub (Executable 
     vi.spyOn(soundEngine, 'unlockAudio').mockResolvedValue(undefined);
     vi.spyOn(soundEngine, 'playLevelSelectBathtub').mockImplementation(() => {});
     vi.spyOn(soundEngine, 'playLevelSelectChest').mockImplementation(() => {});
+    vi.spyOn(soundEngine, 'playLevelSelectKpop').mockImplementation(() => {});
     vi.spyOn(soundEngine, 'playModeQuack').mockImplementation(() => {});
     vi.spyOn(soundEngine, 'playSleepMaskToggle').mockImplementation(() => {});
     vi.spyOn(soundEngine, 'playStartHarpGlissando').mockImplementation(() => {});
@@ -153,6 +154,7 @@ describe('ADHD-Friendly 2-State Landing Page: Login Gate & Play Hub (Executable 
       const levelGroup = document.getElementById('level-select-group') as HTMLElement;
       const cardBathtub = document.getElementById('card-level-bathtub') as HTMLButtonElement;
       const cardChest = document.getElementById('card-level-chest') as HTMLButtonElement;
+      const cardKpop = document.getElementById('card-level-kpop') as HTMLButtonElement;
 
       // THEN paddle arrow buttons are removed from the DOM
       expect(document.getElementById('btn-level-prev')).toBeNull();
@@ -172,7 +174,7 @@ describe('ADHD-Friendly 2-State Landing Page: Login Gate & Play Hub (Executable 
       // 2. No "level X of Y" counter text (.level-step-counter)
       // 3. No progress bar/pips beneath title (.level-card-pips / .level-pip)
       // 4. No green "selected" crest/box (.level-selected-crest)
-      [cardBathtub, cardChest].forEach((card) => {
+      [cardBathtub, cardChest, cardKpop].forEach((card) => {
         expect(card.querySelector('.level-selected-crest')).toBeNull();
         expect(card.querySelector('.level-step-counter')).toBeNull();
         expect(card.querySelector('.level-card-label')).toBeNull();
@@ -187,9 +189,11 @@ describe('ADHD-Friendly 2-State Landing Page: Login Gate & Play Hub (Executable 
       // Accessible labels and roles remain preserved
       expect(cardBathtub.getAttribute('aria-label')).toBe('Cozy Bathtub');
       expect(cardChest.getAttribute('aria-label')).toBe('Chest Opening');
+      expect(cardKpop.getAttribute('aria-label')).toBe('KPop Demon Hunter');
 
       expect(cardBathtub.classList.contains('pos-center')).toBe(true);
       expect(cardChest.classList.contains('pos-right')).toBe(true);
+      expect(cardKpop.classList.contains('pos-left')).toBe(true);
 
       // WHEN swiping left (dx < 0) across the carousel track
       levelGroup.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 200, clientY: 100 }));
@@ -201,8 +205,8 @@ describe('ADHD-Friendly 2-State Landing Page: Login Gate & Play Hub (Executable 
       expect(cardChest.classList.contains('pos-center')).toBe(true);
       expect(cardBathtub.classList.contains('pos-left')).toBe(true);
 
-      // WHEN 8 additional level cards are added (totaling 10 levels) with only core visual elements
-      for (let i = 3; i <= 10; i++) {
+      // WHEN 7 additional level cards are added (totaling 10 levels) with only core visual elements
+      for (let i = 4; i <= 10; i++) {
         const extraCard = document.createElement('button');
         extraCard.type = 'button';
         extraCard.className = 'level-polaroid-card';
@@ -225,11 +229,10 @@ describe('ADHD-Friendly 2-State Landing Page: Login Gate & Play Hub (Executable 
       // THEN Cover-Flow assigns center, left/right, far-left/far-right, and hidden positions without dot navigation
       expect(cardBathtub.classList.contains('pos-center')).toBe(true);
       expect(cardChest.classList.contains('pos-right')).toBe(true);
-      const level3Card = levelGroup.querySelector('[data-level="level-3"]') as HTMLElement;
+      expect(cardKpop.classList.contains('pos-far-right')).toBe(true);
       const level6Card = levelGroup.querySelector('[data-level="level-6"]') as HTMLElement;
       const level9Card = levelGroup.querySelector('[data-level="level-9"]') as HTMLElement;
       const level10Card = levelGroup.querySelector('[data-level="level-10"]') as HTMLElement;
-      expect(level3Card.classList.contains('pos-far-right')).toBe(true);
       expect(level6Card.classList.contains('pos-hidden')).toBe(true);
       expect(level9Card.classList.contains('pos-far-left')).toBe(true);
       expect(level10Card.classList.contains('pos-left')).toBe(true);

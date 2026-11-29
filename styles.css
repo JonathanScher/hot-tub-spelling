@@ -110,6 +110,24 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: center 65%;
+  transition: opacity 0.3s ease;
+}
+
+.bg-hottub-illustration {
+  opacity: 1;
+}
+
+.bg-kpop-illustration {
+  opacity: 0;
+  object-position: center 18%;
+}
+
+.app-shell[data-selected-level="kpop"] .bg-hottub-illustration {
+  opacity: 0;
+}
+
+.app-shell[data-selected-level="kpop"] .bg-kpop-illustration {
+  opacity: 1;
 }
 
 .bg-soft-vignette {
@@ -1121,6 +1139,252 @@ body {
   .letter-slot {
     height: 44px;
     flex-basis: 38px;
+  }
+}
+
+/* ==========================================================================
+   KPop Demon Hunter Level Theme (Rumi Stage, Demon Heads & Sword-Slash VFX)
+   ========================================================================== */
+
+.app-shell[data-selected-level="kpop"] .bg-scene {
+  background: linear-gradient(180deg, #163E7A 0%, #2464AD 34%, #1B4E91 100%);
+}
+
+.app-shell[data-selected-level="kpop"] .bg-fallback-svg {
+  opacity: 0;
+}
+
+.app-shell[data-selected-level="kpop"] .bg-soft-vignette {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0) 45%, rgba(14, 7, 34, 0.48) 100%);
+}
+
+@media (max-width: 719px), (orientation: portrait) {
+  .app-shell[data-selected-level="kpop"] .bg-kpop-illustration {
+    top: 158px;
+    height: calc(100% - 158px);
+    object-position: 47% top;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 8%);
+  }
+}
+
+.app-shell[data-selected-level="kpop"] #steam-layer,
+.app-shell[data-selected-level="kpop"] #mascot-wrap {
+  display: none !important;
+}
+
+.app-shell[data-selected-level="kpop"] .signboard-card {
+  background:
+    linear-gradient(180deg, rgba(48, 24, 92, 0.94) 0%, rgba(25, 11, 52, 0.96) 100%);
+  border-color: #D96BFF;
+  box-shadow:
+    0 6px 0 #120628,
+    0 12px 26px rgba(10, 4, 28, 0.55),
+    0 0 18px rgba(217, 107, 255, 0.35),
+    inset 0 2px 0 rgba(255, 182, 255, 0.32);
+}
+
+.app-shell[data-selected-level="kpop"] .signboard-card::before,
+.app-shell[data-selected-level="kpop"] .signboard-card::after {
+  background: linear-gradient(180deg, #8F42E5 0%, #4E1B8E 100%);
+  border-color: #D96BFF;
+  box-shadow: 0 3px 0 #120628;
+}
+
+.app-shell[data-selected-level="kpop"] .letter-slot {
+  background: radial-gradient(circle at 50% 30%, #3E2172 0%, #241049 100%);
+  border-color: #7E4BCE;
+  box-shadow:
+    inset 0 4px 8px rgba(10, 4, 24, 0.72),
+    0 1px 0 rgba(255, 196, 255, 0.2);
+}
+
+.app-shell[data-selected-level="kpop"] .letter-slot.is-current {
+  border-color: #47F0FF;
+  box-shadow:
+    inset 0 3px 6px rgba(10, 4, 24, 0.5),
+    0 0 0 3px rgba(71, 240, 255, 0.85),
+    0 0 16px rgba(255, 79, 216, 0.65);
+}
+
+.app-shell[data-selected-level="kpop"] .letter-slot.is-filled {
+  background: linear-gradient(180deg, #FFFDFC 0%, #F7EAFF 55%, #E7CEFF 100%);
+  border-color: #6B28B8;
+  box-shadow:
+    0 4px 0 #31105E,
+    0 6px 14px rgba(18, 6, 40, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+}
+
+.app-shell[data-selected-level="kpop"] .slot-watermark {
+  color: #E2B8FF;
+}
+
+.app-shell[data-selected-level="kpop"] .progress-pill {
+  background: linear-gradient(180deg, #3A1D6E 0%, #220F46 100%);
+  border-color: #D96BFF;
+  box-shadow:
+    0 3px 0 #120628,
+    0 6px 14px rgba(10, 4, 28, 0.35),
+    inset 0 1px 0 rgba(255, 196, 255, 0.35);
+}
+
+.app-shell[data-selected-level="kpop"] .progress-tube {
+  background: rgba(14, 5, 32, 0.68);
+  border-color: #8849D4;
+}
+
+.app-shell[data-selected-level="kpop"] .progress-tube-liquid {
+  background: linear-gradient(180deg, #FF85F7 0%, #C84BFF 52%, #7B2CBF 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 0 10px rgba(255, 92, 235, 0.65);
+}
+
+.app-shell[data-selected-level="kpop"] .progress-label {
+  background: linear-gradient(180deg, #A342E8 0%, #6A1B9A 100%);
+  border-color: #F3B8FF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #260A4A;
+}
+
+.soap-bubble.is-demon-head {
+  border-radius: 22px;
+  animation: demonHeadHoverBob 2.6s ease-in-out infinite;
+}
+
+.soap-bubble.is-demon-head .bubble-art {
+  inset: -10%;
+  border-radius: 0;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter:
+    drop-shadow(0 6px 12px rgba(18, 6, 38, 0.58))
+    drop-shadow(0 0 10px rgba(255, 79, 216, 0.32));
+}
+
+.soap-bubble.is-demon-head.demon-variant-1 .bubble-art {
+  background-image: url('assets/demon-head-1.png');
+}
+.soap-bubble.is-demon-head.demon-variant-2 .bubble-art {
+  background-image: url('assets/demon-head-2.png');
+}
+.soap-bubble.is-demon-head.demon-variant-3 .bubble-art {
+  background-image: url('assets/demon-head-3.png');
+}
+.soap-bubble.is-demon-head.demon-variant-4 .bubble-art {
+  background-image: url('assets/demon-head-4.png');
+}
+.soap-bubble.is-demon-head.demon-variant-5 .bubble-art {
+  background-image: url('assets/demon-head-5.png');
+}
+
+.soap-bubble.is-demon-head.use-svg-fallback .bubble-art {
+  background: none;
+  background-color: transparent;
+  border: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M26 36 L14 10 L42 26 Z M94 36 L106 10 L78 26 Z' fill='%237B2CBF' stroke='%2316072B' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='60' cy='64' r='40' fill='%23E84A5F' stroke='%2316072B' stroke-width='4'/%3E%3Ccircle cx='44' cy='56' r='8' fill='%23FFE45E' stroke='%2316072B' stroke-width='2.5'/%3E%3Ccircle cx='76' cy='56' r='8' fill='%23FFE45E' stroke='%2316072B' stroke-width='2.5'/%3E%3Cpath d='M38 78 Q60 94 82 78' fill='none' stroke='%2316072B' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='44,80 48,92 53,82' fill='%23FFFFFF' stroke='%2316072B' stroke-width='1.5'/%3E%3Cpolygon points='76,80 72,92 67,82' fill='%23FFFFFF' stroke='%2316072B' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.soap-bubble.is-demon-head .bubble-char {
+  position: relative;
+  z-index: 3;
+  color: #FFFFFF;
+  font-size: clamp(2.05rem, 4.7vmin, 2.65rem);
+  font-weight: 700;
+  text-shadow:
+    -2px -2px 0 #16072B,
+    2px -2px 0 #16072B,
+    -2px 2px 0 #16072B,
+    2px 2px 0 #16072B,
+    0 -2px 0 #16072B,
+    0 2px 0 #16072B,
+    -2px 0 0 #16072B,
+    2px 0 0 #16072B,
+    0 3px 8px rgba(0, 0, 0, 0.9),
+    0 0 12px rgba(255, 92, 225, 0.85);
+  filter: none;
+}
+
+.soap-bubble.is-demon-head .bubble-char::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 8, 44, 0.68) 0%, rgba(20, 8, 44, 0.34) 58%, transparent 78%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.soap-bubble.is-demon-head.is-wrong-fizzle .bubble-art {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  filter: saturate(1.4) drop-shadow(0 0 12px rgba(255, 68, 68, 0.85));
+}
+
+.soap-bubble.is-demon-head.is-wrong-fizzle .bubble-char {
+  color: #FFD1CB;
+}
+
+@keyframes demonHeadHoverBob {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 79, 216, 0)); }
+  50% { filter: drop-shadow(0 0 8px rgba(71, 240, 255, 0.35)); }
+}
+
+.kpop-slash-streak {
+  position: absolute;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(71, 240, 255, 0) 0%, #47F0FF 24%, #FFFFFF 50%, #FF4FD8 76%, rgba(255, 79, 216, 0) 100%);
+  box-shadow: 0 0 14px rgba(255, 79, 216, 0.9), 0 0 8px rgba(71, 240, 255, 0.85);
+  pointer-events: none;
+  z-index: 9;
+  transform: translate(-50%, -50%) rotate(-32deg) scaleX(0.2);
+  animation: kpopSlashSweep 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes kpopSlashSweep {
+  0% {
+    transform: translate(-50%, -50%) rotate(-32deg) scaleX(0.2) scaleY(1.3);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(-50%, -50%) rotate(-32deg) scaleX(1.15) scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-32deg) scaleX(1.35) scaleY(0.2);
+    opacity: 0;
+  }
+}
+
+.kpop-spark-particle {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 9;
+  transform: translate(-50%, -50%) rotate(45deg);
+  clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+  box-shadow: 0 0 10px currentColor;
+  animation: kpopSparkBurst 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes kpopSparkBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(1.15) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2) rotate(135deg);
+    opacity: 0;
   }
 }
 
@@ -3092,6 +3356,12 @@ body {
   height: 100%;
   object-fit: contain;
   mix-blend-mode: multiply;
+}
+
+.level-card-img.level-card-img-fullbleed {
+  object-fit: cover;
+  mix-blend-mode: normal;
+  border-radius: 14px;
 }
 
 /* Segmented Wooden Pill Mode Toggle (3 Rubber Ducks vs. Duck Cluster) */

@@ -69,6 +69,7 @@ function initApp() {
   const levelSelectGroup = document.getElementById('level-select-group');
   const cardLevelBathtub = /** @type {HTMLButtonElement | null} */ (document.getElementById('card-level-bathtub'));
   const cardLevelChest = /** @type {HTMLButtonElement | null} */ (document.getElementById('card-level-chest'));
+  const cardLevelKpop = /** @type {HTMLButtonElement | null} */ (document.getElementById('card-level-kpop'));
   const btnMode3 = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-mode-3'));
   const btnMode10 = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-mode-10'));
 
@@ -181,6 +182,8 @@ function initApp() {
   let selectedMode = '10';
   let userExplicitlyChangedModeInSession = false;
   let isLaunchingSession = false;
+  /** @type {HotTubGame | null} */
+  let game = null;
 
   const CAROUSEL_POS_CLASSES = [
     'pos-center',
@@ -193,7 +196,7 @@ function initApp() {
 
   function getLevelCards() {
     if (!levelSelectGroup) {
-      return [cardLevelBathtub, cardLevelChest].filter(Boolean);
+      return [cardLevelBathtub, cardLevelChest, cardLevelKpop].filter(Boolean);
     }
     return /** @type {HTMLButtonElement[]} */ (
       Array.from(levelSelectGroup.querySelectorAll('.level-polaroid-card[data-level]'))
@@ -224,7 +227,7 @@ function initApp() {
     const validIds = cards.map((c) => c.getAttribute('data-level')).filter(Boolean);
     try {
       const saved = window.localStorage.getItem(SELECTED_LEVEL_KEY);
-      if (saved && (validIds.includes(saved) || saved === 'chest' || saved === 'bathtub')) {
+      if (saved && (validIds.includes(saved) || saved === 'chest' || saved === 'bathtub' || saved === 'kpop')) {
         return saved;
       }
     } catch {
@@ -237,7 +240,11 @@ function initApp() {
     const cards = getLevelCards();
     const validIds = cards.map((c) => c.getAttribute('data-level')).filter(Boolean);
     const fallbackId = validIds[0] || 'bathtub';
-    selectedLevel = validIds.includes(level) ? level : level === 'chest' ? 'chest' : fallbackId;
+    selectedLevel = validIds.includes(level)
+      ? level
+      : level === 'chest' || level === 'kpop'
+        ? level
+        : fallbackId;
 
     try {
       window.localStorage.setItem(SELECTED_LEVEL_KEY, selectedLevel);
@@ -262,10 +269,15 @@ function initApp() {
     if (appShell) {
       appShell.setAttribute('data-selected-level', selectedLevel);
     }
+    if (game) {
+      game.setLevelTheme(selectedLevel);
+    }
     if (playAudio) {
       soundEngine.unlockAudio().then(() => {
         if (selectedLevel === 'chest') {
           soundEngine.playLevelSelectChest();
+        } else if (selectedLevel === 'kpop') {
+          soundEngine.playLevelSelectKpop();
         } else {
           soundEngine.playLevelSelectBathtub();
         }
@@ -425,7 +437,7 @@ function initApp() {
   }
 
   // Instantiate Core Game Engine
-  const game = new HotTubGame({
+  game = new HotTubGame({
     bubbleStage: document.getElementById('bubble-stage'),
     slotsContainer: document.getElementById('word-slots'),
     flyingLayer: document.getElementById('flying-layer'),
@@ -435,6 +447,7 @@ function initApp() {
     progressFill: document.getElementById('progress-pebbles'),
     progressLabel: document.getElementById('progress-label'),
     retryBadge: document.getElementById('retry-badge'),
+    levelTheme: selectedLevel,
 
     onFirstAttemptComplete: (wordStr, firstAttemptErrors, attemptDetails = {}) => {
       const updatedRecord = recordFirstAttemptSRS(wordStr, firstAttemptErrors, attemptDetails);
@@ -1203,6 +1216,7 @@ function initApp() {
     isLaunchingSession = false;
 
     refreshWelcomeMetadata();
+    game.setLevelTheme(selectedLevel);
     game.startSession(sessionWords, allWords && allWords.length > 0 ? allWords : getDefaultStarterWords());
   }
 
@@ -1235,13 +1249,19 @@ function initApp() {
 
   // Designer preview shortcut (e.g. for headless testing & screenshots)
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('preview')) {
-    const isQuick = new URLSearchParams(window.location.search).has('quick');
+    const params = new URLSearchParams(window.location.search);
+    const isQuick = params.has('quick');
+    const previewLevel = params.get('level');
+    if (previewLevel) {
+      applyLevelSelection(previewLevel, false);
+    }
     const allWords = loadWords();
     const sessionWords = buildSessionWords(allWords, 8, 10, { quickSplash: isQuick });
     if (startOverlay) {
       startOverlay.hidden = true;
       startOverlay.classList.remove('is-active');
     }
+    game.setLevelTheme(selectedLevel);
     game.startSession(sessionWords, allWords);
   }
 

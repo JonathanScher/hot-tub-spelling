@@ -68,10 +68,12 @@ export class HotTubGame {
    * @param {(wordStr: string, firstAttemptErrors: number, attemptDetails?: any) => void} [config.onFirstAttemptComplete]
    * @param {(category: string, updatedHistory: any) => void} [config.onTrapError]
    * @param {(summary: import('./game-core.js').SessionSummary) => void} [config.onSessionComplete]
+   * @param {'bathtub' | 'kpop' | string} [config.levelTheme='bathtub'] - Active visual & audio level theme
    * @param {number} [config.seed] - Optional seed for deterministic PRNG
    * @param {import('./prng.js').SeededPRNG | (() => number)} [config.prng] - Optional injectable PRNG
    */
   constructor(config = {}) {
+    this.levelTheme = config.levelTheme === 'kpop' ? 'kpop' : 'bathtub';
     this.stage = config.bubbleStage || null;
     this.slotsContainer = config.slotsContainer || null;
     this.flyingLayer = config.flyingLayer || null;
@@ -142,6 +144,7 @@ export class HotTubGame {
     /** @type {ReturnType<typeof setTimeout> | null} */
     this.mascotHideTimeout = null;
     this.bubbleImgAvailable = true;
+    this.demonImgAvailable = true;
 
     const bounds = this._getStageBounds();
     this.stageWidth = bounds.width;
@@ -157,6 +160,7 @@ export class HotTubGame {
     }
 
     this._checkBubbleSprite();
+    this._checkDemonSprite();
   }
 
   _clampBubblesToStage() {
@@ -189,6 +193,29 @@ export class HotTubGame {
       this.bubbleImgAvailable = false;
     };
     probe.src = 'assets/bubble.webp';
+  }
+
+  _checkDemonSprite() {
+    if (typeof Image === 'undefined') {
+      this.demonImgAvailable = true;
+      return;
+    }
+    const probe = new Image();
+    probe.onload = () => {
+      this.demonImgAvailable = true;
+    };
+    probe.onerror = () => {
+      this.demonImgAvailable = false;
+    };
+    probe.src = 'assets/demon-head-1.png';
+  }
+
+  /**
+   * Switches the visual and audio presentation theme for the stage ('bathtub' | 'kpop').
+   * @param {'bathtub' | 'kpop' | string} theme
+   */
+  setLevelTheme(theme) {
+    this.levelTheme = theme === 'kpop' ? 'kpop' : 'bathtub';
   }
 
   /**
@@ -478,7 +505,14 @@ export class HotTubGame {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'soap-bubble';
-    if (!this.bubbleImgAvailable) {
+    if (this.levelTheme === 'kpop') {
+      const variant = ((bubbleObj.id - 1) % 5) + 1;
+      el.classList.add('is-demon-head', `demon-variant-${variant}`);
+      el.dataset.demonVariant = String(variant);
+      if (!this.demonImgAvailable) {
+        el.classList.add('use-svg-fallback');
+      }
+    } else if (!this.bubbleImgAvailable) {
       el.classList.add('use-svg-fallback');
     }
     el.style.width = `${bubbleObj.diameter}px`;
@@ -588,8 +622,13 @@ export class HotTubGame {
     const matchedSlotIndex = /** @type {number} */ (res.matchedSlotIndex);
     const matchedChar = /** @type {string} */ (res.matchedChar);
 
-    soundEngine.playBubblePop(matchedSlotIndex);
-    this._spawnPopDroplets(bubble.x, bubble.y, bubble.diameter);
+    if (this.levelTheme === 'kpop') {
+      soundEngine.playDemonBanishPop(matchedSlotIndex);
+      this._spawnKpopSlashParticles(bubble.x, bubble.y, bubble.diameter);
+    } else {
+      soundEngine.playBubblePop(matchedSlotIndex);
+      this._spawnPopDroplets(bubble.x, bubble.y, bubble.diameter);
+    }
 
     if (bubble.el) {
       bubble.el.classList.add('is-popping');
@@ -624,7 +663,11 @@ export class HotTubGame {
       }
     }
 
-    soundEngine.playWrongFizzle();
+    if (this.levelTheme === 'kpop') {
+      soundEngine.playDemonWrongBuzz();
+    } else {
+      soundEngine.playWrongFizzle();
+    }
 
     if (bubble.el) {
       bubble.el.classList.add('is-wrong-fizzle');
@@ -740,6 +783,47 @@ export class HotTubGame {
 
       this.stage.appendChild(drop);
       setTimeout(() => drop.remove(), 480);
+    }
+  }
+
+  /**
+   * Spawns a K-pop glowing sword-slash streak and neon star sparks when banishing a demon head.
+   * @param {number} cx
+   * @param {number} cy
+   * @param {number} diameter
+   */
+  _spawnKpopSlashParticles(cx, cy, diameter) {
+    if (!this.stage || typeof document === 'undefined') return;
+
+    const slash = document.createElement('span');
+    slash.className = 'kpop-slash-streak';
+    slash.style.left = `${cx}px`;
+    slash.style.top = `${cy}px`;
+    slash.style.width = `${Math.round(diameter * 1.35)}px`;
+    this.stage.appendChild(slash);
+    setTimeout(() => slash.remove(), 420);
+
+    const count = 8;
+    const colors = ['#FF4FD8', '#47F0FF', '#FFE45E', '#B36BFF', '#FFFFFF'];
+
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (this.prng() - 0.5) * 0.45;
+      const dist = diameter * (0.48 + this.prng() * 0.42);
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+
+      const spark = document.createElement('span');
+      spark.className = 'kpop-spark-particle';
+      spark.style.left = `${cx}px`;
+      spark.style.top = `${cy}px`;
+      const color = colors[i % colors.length];
+      spark.style.backgroundColor = color;
+      spark.style.color = color;
+      spark.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+      spark.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+
+      this.stage.appendChild(spark);
+      setTimeout(() => spark.remove(), 480);
     }
   }
 

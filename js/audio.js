@@ -509,6 +509,125 @@ class SoundSynthesizer {
   }
 
   /**
+   * Level Select — KPop Demon Hunter: Shimmering sword unsheathe + bright K-pop synth chord.
+   */
+  playLevelSelectKpop() {
+    if (!this._ensureReady()) return;
+
+    const now = this.ctx.currentTime;
+
+    // 1. Shimmering blade unsheathe sweep
+    if (this.noiseBuffer) {
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1600, now);
+      filter.frequency.exponentialRampToValueAtTime(5200, now + 0.18);
+      filter.Q.value = 3.2;
+
+      const nGain = this.ctx.createGain();
+      nGain.gain.setValueAtTime(0.001, now);
+      nGain.gain.linearRampToValueAtTime(0.2, now + 0.03);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(this.masterGain);
+      noise.start(now);
+      noise.stop(now + 0.24);
+    }
+
+    // 2. Bright K-pop synth arpeggio
+    const synthNotes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    synthNotes.forEach((freq, idx) => {
+      const start = now + 0.04 + idx * 0.042;
+      this._playWarmBellNote(freq, start, 0.32, 0.18);
+    });
+  }
+
+  /**
+   * KPop Demon Hunter: Crisp sword-slash + sparkling pentatonic K-pop synth chime on demon banish.
+   * @param {number} [stepIndex=0]
+   */
+  playDemonBanishPop(stepIndex = 0) {
+    if (!this._ensureReady()) return;
+
+    const now = this.ctx.currentTime;
+    const baseFreq = PENTATONIC_SCALE[stepIndex % PENTATONIC_SCALE.length];
+
+    // 1. Crisp sword-slash air transient
+    if (this.noiseBuffer) {
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(1800, now);
+      filter.frequency.exponentialRampToValueAtTime(4200, now + 0.08);
+
+      const nGain = this.ctx.createGain();
+      nGain.gain.setValueAtTime(0.001, now);
+      nGain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(this.masterGain);
+      noise.start(now);
+      noise.stop(now + 0.1);
+    }
+
+    // 2. Punchy K-pop synth laser pop + pentatonic sparkle
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(baseFreq * 1.4, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.2, now + 0.09);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.28, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.16);
+
+    this._playWarmBellNote(baseFreq * 2, now + 0.02, 0.24, 0.16);
+  }
+
+  /**
+   * KPop Demon Hunter: Gentle, non-punishing low synth wobble + soft thud on wrong demon tap.
+   */
+  playDemonWrongBuzz() {
+    if (!this._ensureReady()) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(165, now);
+    osc.frequency.exponentialRampToValueAtTime(92, now + 0.22);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(380, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.24, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.25);
+  }
+
+  /**
    * Mode Select (3 vs. 10 Ducks):
    * - count === 3: Quick single rubber duck "quack".
    * - count === 10: Rapid, funny chorus of three "quack-quack-quacks".
